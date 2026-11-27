@@ -1,2 +1,2 @@
 # PQ_functions
-Usefull or funny functions for Power Query (m language)
+Here is a collection of some functions for Power Query (M language).
