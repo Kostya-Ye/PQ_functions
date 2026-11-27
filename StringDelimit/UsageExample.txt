@@ -1,0 +1,11 @@
+// Example usage in Power Query (paste into a Blank Query):
+let
+    Source   = fnParseCommaDelimited("apple,(banana,cherry),[durian, fig],grape"),
+    // -> {"apple", "(banana,cherry)", "[durian, fig]", "grape"}
+
+    Stripped = fnParseCommaDelimited("a,(b,(c,d),e),f", false),
+    // -> {"a", "b,(c,d),e", "f"}
+
+    ToTable  = Table.FromList(Source, Splitter.SplitByNothing(), {"Part"})
+in
+    ToTable
