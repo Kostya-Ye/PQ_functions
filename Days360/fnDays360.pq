@@ -64,7 +64,7 @@ let
     // US: last day of month -> 1st of NEXT month when the (original) start_date day
     //     is earlier than the 30th, else 30th of the same month.
     // EU: day 31 -> 30.
-    usEndRolls = (not isEuropean) and IsLastDay(end_date) and Date.Day(start_date) < 30,
+    usEndRolls = isUS and IsLastDay(end_date) and Date.Day(start_date) < 30,
     endNext    = Date.AddMonths(Date.StartOfMonth(end_date), 1),   // only used when rolling
     d2 = if isEuropean then
              (if Date.Day(end_date) = 31 then 30 else Date.Day(end_date))
