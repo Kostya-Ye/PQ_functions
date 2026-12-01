@@ -1,0 +1,26 @@
+// Example usage in Power Query (paste into a Blank Query, e.g. named "Days360Demo").
+// fnDays360(start_date, end_date, method)  –  method: "US" or "European" (case-insensitive).
+// Omitting the method defaults to "US". If end_date is earlier than start_date the result is negative.
+let
+    Source = #table(
+        type table [Label = text, StartDate = date, EndDate = date],
+        {
+            { "Jan 30 -> Feb 28",   #date(2011, 1, 30), #date(2011, 2, 28) }, // US: 30 | EU: 30
+            { "Feb 28 -> Mar 31",   #date(2013, 2, 28), #date(2013, 3, 31) }, // US: 31 | EU: 32
+            { "Mar 31 -> Jun 30",   #date(2020, 3, 31), #date(2020, 6, 30) }, // US: 90 | EU: 90
+            { "Apr 15 -> May 31",   #date(2021, 4, 15), #date(2021, 5, 31) }, // US: 46 | EU: 16
+            { "Jun 15 -> Mar 15",   #date(2021, 6, 15), #date(2021, 3, 15) }  // US: -90 | EU: -90 (negative)
+        }),
+
+    WithUS       = Table.AddColumn(Source, "Days360 US",       each fnDays360([StartDate], [EndDate], "US"),       type number),
+    WithEuropean = Table.AddColumn(WithUS, "Days360 European", each fnDays360([StartDate], [EndDate], "European"), type number)
+in
+    WithEuropean
+
+// Scalar examples (results shown in comments):
+//   fnDays360(#date(2011, 1, 30), #date(2011, 2, 28), "US")       =  30   (start_date last-day rule not needed; end_date Feb 28 -> Mar 1)
+//   fnDays360(#date(2013, 2, 28), #date(2013, 3, 31), "US")       =  31   (end_date is last day & start_date < 30 -> end_date becomes Apr 1)
+//   fnDays360(#date(2013, 2, 28), #date(2013, 3, 31), "European") =  32   (only the 31st moves to the 30th; Feb 28 stays)
+//   fnDays360(#date(2021, 4, 15), #date(2021, 5, 31), "US")       =  46   (May 31 -> Jun 1 because start_date day 15 < 30)
+//   fnDays360(#date(2021, 4, 15), #date(2021, 5, 31), "European") =  16   (May 31 -> May 30 only)
+//   fnDays360(#date(2021, 6, 15), #date(2021, 3, 15), "US")       = -90   (end_date earlier than start_date -> negative)
