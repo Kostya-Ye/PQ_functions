@@ -5,12 +5,12 @@
 // (twelve 30-day months) – the equivalent of Excel's DAYS360 function.
 //
 // Signature:
-//   fnDays360(start as date, enddate as date, optional method as any) as number
+//   fnDays360(start_date as date, end_date as date, optional method as any) as number
 //
-//   start    : the starting date.
-//   enddate  : the ending date. If enddate is earlier than start, the result
-//              is negative.
-//   method   : how month-ends are adjusted. Case-insensitive; accepts:
+//   start_date : the starting date.
+//   end_date   : the ending date. If end_date is earlier than start_date, the
+//                result is negative.
+//   method     : how month-ends are adjusted. Case-insensitive; accepts:
 //                "US" / "USA" / "NASD" / "30U" / false  -> US method (default)
 //                "European" / "EUR" / "INTL" / "ISDA" / "30E" / true -> European method
 //              When omitted the US method is used (same default as Excel).
@@ -39,7 +39,7 @@
 // ============================================================================
 
 // ----- BEGIN FUNCTION CODE (copy everything below into a Blank Query) ------
-(start as date, enddate as date, optional method as any) as number =>
+(start_date as date, end_date as date, optional method as any) as number =>
 let
     // ---- helper: is d the last day of its month? ---------------------------
     IsLastDay = (d as date) as logical => Date.Day(d) = Date.DaysInMonth(d),
@@ -54,26 +54,26 @@ let
     // ---- adjust the START date ----------------------------------------------
     // US: last day of month -> 30.        EU: day 31 -> 30.
     d1 = if isEuropean then
-             (if Date.Day(start) = 31 then 30 else Date.Day(start))
+             (if Date.Day(start_date) = 31 then 30 else Date.Day(start_date))
          else
-             (if IsLastDay(start) then 30 else Date.Day(start)),
-    m1 = Date.Month(start),
-    y1 = Date.Year(start),
+             (if IsLastDay(start_date) then 30 else Date.Day(start_date)),
+    m1 = Date.Month(start_date),
+    y1 = Date.Year(start_date),
 
     // ---- adjust the END date ------------------------------------------------
-    // US: last day of month -> 1st of NEXT month when the (original) start day
+    // US: last day of month -> 1st of NEXT month when the (original) start_date day
     //     is earlier than the 30th, else 30th of the same month.
     // EU: day 31 -> 30.
-    usEndRolls = (not isEuropean) and IsLastDay(enddate) and Date.Day(start) < 30,
-    endNext    = Date.AddMonths(Date.StartOfMonth(enddate), 1),   // only used when rolling
+    usEndRolls = (not isEuropean) and IsLastDay(end_date) and Date.Day(start_date) < 30,
+    endNext    = Date.AddMonths(Date.StartOfMonth(end_date), 1),   // only used when rolling
     d2 = if isEuropean then
-             (if Date.Day(enddate) = 31 then 30 else Date.Day(enddate))
-         else if IsLastDay(enddate) then
-             (if Date.Day(start) < 30 then 1 else 30)
+             (if Date.Day(end_date) = 31 then 30 else Date.Day(end_date))
+         else if IsLastDay(end_date) then
+             (if Date.Day(start_date) < 30 then 1 else 30)
          else
-             Date.Day(enddate),
-    m2 = if usEndRolls then Date.Month(endNext) else Date.Month(enddate),
-    y2 = if usEndRolls then Date.Year(endNext)  else Date.Year(enddate),
+             Date.Day(end_date),
+    m2 = if usEndRolls then Date.Month(endNext) else Date.Month(end_date),
+    y2 = if usEndRolls then Date.Year(endNext)  else Date.Year(end_date),
 
     // ---- 30/360 day count ----------------------------------------------------
     result = (y2 - y1) * 360 + (m2 - m1) * 30 + (d2 - d1)
